@@ -124,10 +124,10 @@ export function Header({ modalOpen }: HeaderProps) {
               aria-label="RAAM home"
             >
               <Image
-                src="/assets/images/logoheader.png"
+                src="/assets/images/logoheader.png?v=2"
                 alt="RAAM"
                 width={176}
-                height={56}
+                height={27}
                 sizes="(min-width: 640px) 160px, 144px"
                 className="h-6 w-36 sm:w-40"
                 priority
@@ -218,10 +218,10 @@ export function Header({ modalOpen }: HeaderProps) {
             <div className="flex items-center justify-between px-5 py-5">
               <Link href="/" onClick={goToTop} className="flex items-center gap-3">
                 <Image
-                  src="/assets/images/logoheader.png"
+                  src="/assets/images/logoheader.png?v=2"
                   alt="RAAM"
                   width={176}
-                  height={56}
+                  height={27}
                   sizes="(min-width: 640px) 160px, 144px"
                   className="h-6 w-36 sm:w-40"
                 />

@@ -49,10 +49,10 @@ export function PageIntro() {
               transition={{ delay: 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               <Image
-                src="/assets/images/logo.png"
+                src="/assets/images/logo.png?v=2"
                 alt="RAAM"
                 width={400}
-                height={170}
+                height={154}
                 className="h-32 w-auto sm:h-44"
                 priority
               />

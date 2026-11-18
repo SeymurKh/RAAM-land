@@ -75,10 +75,10 @@ export function Logo3D() {
     >
       <div ref={logoRef} style={{ willChange: "transform" }}>
         <Image
-          src="/assets/images/logo.png"
+          src="/assets/images/logo.png?v=2"
           alt="RAAM"
           width={800}
-          height={340}
+          height={307}
           sizes="(min-width: 1024px) 753px, (min-width: 640px) 602px, 452px"
           className="h-32 w-auto max-w-full sm:h-64 lg:h-80"
           priority

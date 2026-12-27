@@ -226,6 +226,60 @@ export interface VenuePageContent {
   };
 }
 
+/* ─── Live Radio (синхронная ротация сетов) ─── */
+
+export type RadioSource = "local" | "soundcloud";
+
+export interface SoundcloudTrack {
+  title: string;
+  /** Исполнитель (user.username из SoundCloud-виджета). */
+  artist?: string;
+  durationSec: number;
+}
+
+export interface RadioConfig {
+  enabled: boolean;
+  source: RadioSource;
+  /** Сет/плейлист/профиль SoundCloud (для source = "soundcloud"). */
+  soundcloudUrl?: string;
+  /** Порядок локальной ротации: id записей media с аудиофайлом в /uploads. */
+  localTrackIds: string[];
+  /** Длительности звуков SoundCloud-плейлиста (снимаются виджетом в админке). */
+  soundcloudTracks?: SoundcloudTrack[];
+  showOnHome: boolean;
+  showOnVenue: boolean;
+  label: string;
+}
+
+/** Трек ротации, разрешённый для клиента (расписание «эфира»). */
+export interface RadioTrack {
+  id: string;
+  title: string;
+  /** Исполнитель (для локальных сетов — поле MediaItem.artist). */
+  artist?: string;
+  /** URL локального файла; для SoundCloud — пустая строка (играет виджет). */
+  url: string;
+  durationSec: number;
+}
+
+/** Ответ GET /api/radio: расписание «эфира» + метка времени сервера. */
+export interface RadioPayload {
+  enabled: boolean;
+  source: RadioSource;
+  soundcloudUrl?: string;
+  localTrackIds: string[];
+  showOnHome: boolean;
+  showOnVenue: boolean;
+  label: string;
+  tracks: RadioTrack[];
+  /** Суммарная длительность цикла, сек. */
+  totalSec: number;
+  /** Время сервера в момент ответа — для коррекции расхождения часов. */
+  serverTimeMs: number;
+  /** true — длительности всех треков известны, синхрон по расписанию возможен. */
+  synced: boolean;
+}
+
 /* ─── Media archive (grows over time) ─── */
 
 export type ArchiveMediaKind = "photo" | "video" | "audio";
@@ -234,9 +288,13 @@ export type ArchiveMediaProvider = "youtube" | "soundcloud" | "spotify";
 export interface MediaItem {
   id: string;
   title: string;
+  /** Исполнитель (для аудио-сетов — показывается в радио-плеере). */
+  artist?: string;
   date: string; // ISO date "YYYY-MM-DD"
   kind: ArchiveMediaKind;
   provider?: ArchiveMediaProvider;
   url?: string;
   image?: string;
+  /** Длительность аудио/видео файла, сек (нужна радио-расписанию). */
+  durationSec?: number;
 }

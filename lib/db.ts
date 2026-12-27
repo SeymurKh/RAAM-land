@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "fs/promises";
 import { join } from "path";
-import type { Artist, MediaItem, Project, VenuePageContent } from "@/types/content";
+import type { Artist, MediaItem, Project, RadioConfig, VenuePageContent } from "@/types/content";
 import type { StreamConfig } from "@/data/stream";
 
 const DB_PATH = join(process.cwd(), "data", "db.json");
@@ -28,6 +28,7 @@ interface DbData {
   stream: StreamConfig;
   venue: VenuePageContent;
   media: MediaItem[];
+  radio: RadioConfig;
 }
 
 async function readDb(): Promise<DbData> {
@@ -39,12 +40,14 @@ async function readDb(): Promise<DbData> {
     const { seedProjects } = await import("@/data/projects");
     const { streamConfig } = await import("@/data/stream");
     const { seedVenue } = await import("@/data/venue");
+    const { radioConfig } = await import("@/data/radio");
     const initial: DbData = {
       artists: seedArtists,
       projects: seedProjects,
       stream: streamConfig,
       venue: seedVenue,
       media: [],
+      radio: radioConfig,
     };
     await writeFile(DB_PATH, JSON.stringify(initial, null, 2), "utf-8");
     return initial;
@@ -79,6 +82,30 @@ async function ensureDbShape(data: DbData): Promise<DbData> {
   }
   if (!Array.isArray(data.media)) {
     data.media = [];
+  }
+
+  // Live Radio: старые db.json без ключа radio получают дефолты
+  {
+    const { radioConfig } = await import("@/data/radio");
+    if (!data.radio || typeof data.radio !== "object") {
+      data.radio = { ...radioConfig };
+    } else {
+      data.radio = { ...radioConfig, ...data.radio };
+      if (!Array.isArray(data.radio.localTrackIds)) {
+        data.radio.localTrackIds = [];
+      }
+      if (data.radio.source !== "soundcloud") {
+        data.radio.source = "local";
+      }
+      if (
+        data.radio.soundcloudTracks !== undefined &&
+        !Array.isArray(data.radio.soundcloudTracks)
+      ) {
+        data.radio.soundcloudTracks = undefined;
+      }
+      // Легаси: поле shuffle удалено — радио теперь синхронное расписание
+      delete (data.radio as { shuffle?: boolean }).shuffle;
+    }
   }
 
   return data;
@@ -270,5 +297,23 @@ export async function deleteMedia(id: string): Promise<boolean> {
     db.media.splice(index, 1);
     await writeDb(db);
     return true;
+  });
+}
+
+/* ─── Live Radio (ротация сетов) ─── */
+
+export async function getRadio(): Promise<RadioConfig> {
+  const db = await readDb();
+  return db.radio;
+}
+
+export async function updateRadio(
+  data: Partial<RadioConfig>,
+): Promise<RadioConfig> {
+  return withLock(async () => {
+    const db = await readDb();
+    db.radio = { ...db.radio, ...data };
+    await writeDb(db);
+    return db.radio;
   });
 }

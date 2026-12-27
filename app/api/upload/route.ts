@@ -6,6 +6,7 @@ import { join } from "path";
 import { NextRequest, NextResponse } from "next/server";
 import ffmpegPath from "ffmpeg-static";
 import { verifyToken } from "@/lib/auth";
+import { probeDurationSec } from "@/lib/audio-duration";
 import { UPLOAD_EXTENSIONS } from "@/lib/uploads";
 
 const execFileAsync = promisify(execFile);
@@ -296,10 +297,11 @@ export async function POST(request: NextRequest) {
         { maxBuffer: 32 * 1024 * 1024 },
       );
       const outSize = (await stat(filePath)).size;
+      const durationSec = await probeDurationSec(filePath);
       console.log(
-        `[upload] Audio saved: ${filePath} | original: ${inputBuffer.length} → ${outSize} in ${Date.now() - started}ms`,
+        `[upload] Audio saved: ${filePath} | original: ${inputBuffer.length} → ${outSize} in ${Date.now() - started}ms | duration: ${durationSec}s`,
       );
-      return NextResponse.json({ url: `/uploads/${subDir}/${fileName}` });
+      return NextResponse.json({ url: `/uploads/${subDir}/${fileName}`, durationSec });
     } catch (err) {
       console.error("[upload] Audio processing failed:", err);
       try {

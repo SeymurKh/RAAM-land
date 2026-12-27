@@ -270,6 +270,33 @@ select {
   scrollbar-width: none;
 }
 
+/* Live Radio: слайдер громкости (красная заливка задаётся инлайновым градиентом) */
+.radio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 11px;
+  width: 11px;
+  border-radius: 999px;
+  background: #e82919;
+  border: 2px solid #170b0a;
+  box-shadow: 0 0 10px rgba(232, 41, 25, 0.75);
+  cursor: pointer;
+}
+
+.radio-range::-moz-range-thumb {
+  height: 11px;
+  width: 11px;
+  border-radius: 999px;
+  background: #e82919;
+  border: 2px solid #170b0a;
+  box-shadow: 0 0 10px rgba(232, 41, 25, 0.75);
+  cursor: pointer;
+}
+
+.radio-range::-moz-range-track {
+  background: transparent;
+}
+
 /* Touch-friendly active states for artist cards on mobile */
 @media (hover: none) {
   .artist-name-3d:active {

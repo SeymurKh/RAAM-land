@@ -42,6 +42,7 @@ export function MediaForm({ mode, item }: MediaFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(item?.title ?? "");
+  const [artist, setArtist] = useState(item?.artist ?? "");
   const [date, setDate] = useState(
     item?.date ?? new Date().toISOString().slice(0, 10),
   );
@@ -50,6 +51,10 @@ export function MediaForm({ mode, item }: MediaFormProps) {
   // Обложка/постер (для видео и аудио); для фото не используется
   const [cover, setCover] = useState<string | undefined>(
     item?.kind === "photo" ? undefined : item?.image,
+  );
+  // Длительность аудио (нужна радио-расписанию); приходит с загрузки
+  const [durationSec, setDurationSec] = useState<number | undefined>(
+    item?.durationSec,
   );
 
   const detected = detect(content);
@@ -73,6 +78,9 @@ export function MediaForm({ mode, item }: MediaFormProps) {
         return;
       }
       setContent(`${data.url}?v=${Date.now()}`);
+      if (typeof data.durationSec === "number" && data.durationSec > 0) {
+        setDurationSec(data.durationSec);
+      }
       if (data.poster) setCover(`${data.poster}?v=${Date.now()}`);
       else if (file.type.startsWith("image/")) setCover(undefined);
     } catch {
@@ -104,11 +112,15 @@ export function MediaForm({ mode, item }: MediaFormProps) {
     const payload: MediaItem = {
       id: item?.id ?? slugifyMediaId(title),
       title: title.trim(),
+      artist: artist.trim() || undefined,
       date,
       kind: current.kind,
       provider: current.provider,
       url: isPhoto ? undefined : content.trim(),
       image: isPhoto ? content.trim() : cover?.trim() || undefined,
+      ...(current.kind === "audio" && durationSec
+        ? { durationSec }
+        : {}),
     };
     try {
       const response = await fetch(
@@ -150,6 +162,22 @@ export function MediaForm({ mode, item }: MediaFormProps) {
           required
         />
       </div>
+
+      {detected?.kind === "audio" || item?.kind === "audio" ? (
+        <div>
+          <label className={labelClass}>Artist</label>
+          <input
+            className={inputClass}
+            value={artist}
+            onChange={(event) => setArtist(event.target.value)}
+            placeholder="Artist name"
+          />
+          <p className="mt-1 text-xs text-stone-500">
+            Optional. Shown together with the track title in the live radio
+            player.
+          </p>
+        </div>
+      ) : null}
 
       <div>
         <label className={labelClass}>Date</label>

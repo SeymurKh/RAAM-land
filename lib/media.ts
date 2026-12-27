@@ -58,14 +58,23 @@ export function detectMediaKind(item: {
 /** Нормализация записи: тип/провайдер выводятся из содержимого автоматически. */
 export function normalizeMediaItem(item: MediaItem): MediaItem {
   const detected = detectMediaKind(item);
+  const durationSec =
+    typeof item.durationSec === "number" && item.durationSec > 0
+      ? Math.round(item.durationSec * 100) / 100
+      : undefined;
+  const artist =
+    typeof item.artist === "string" ? item.artist.trim() || undefined : undefined;
+  const hasArtistField = "artist" in item;
   return {
     id: item.id,
     title: (item.title ?? "").trim(),
+    ...(hasArtistField ? { artist } : {}),
     date: item.date?.trim() || new Date().toISOString().slice(0, 10),
     kind: detected?.kind ?? "photo",
     provider: detected?.provider,
     url: item.url?.trim() || undefined,
     image: item.image?.trim() || undefined,
+    ...(durationSec ? { durationSec } : {}),
   };
 }
 

@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
-import { deleteMedia, getMedia, getMediaItem, updateMedia } from "@/lib/db";
+import {
+  deleteMedia,
+  getMedia,
+  getMediaItem,
+  getRadio,
+  updateMedia,
+  updateRadio,
+} from "@/lib/db";
 import { cleanupTempFiles } from "@/lib/uploads";
 import { detectMediaKind, normalizeMediaItem } from "@/lib/media";
 import {
@@ -88,6 +95,14 @@ export async function DELETE(
   const deleted = await deleteMedia(id);
   if (!deleted) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  // Если запись была в локальной ротации радио — убираем ссылку из конфига
+  const radio = await getRadio();
+  if (radio.localTrackIds.includes(id)) {
+    await updateRadio({
+      localTrackIds: radio.localTrackIds.filter((trackId) => trackId !== id),
+    });
   }
 
   await removeUnreferencedMediaFiles(collectMediaFileRefs(await getMedia()));

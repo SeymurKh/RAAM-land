@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { radioHasSource, useRadio } from "@/lib/radio-store";
 
 export function ScrollReturnIndicator() {
   const [progress, setProgress] = useState(0);
   const [idle, setIdle] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Когда внизу показан док радио, индикатор скролла уступает ему место
+  const radio = useRadio();
+  const dockVisible = radioHasSource(radio.payload) && radio.activated;
 
   useEffect(() => {
     const update = () => {
@@ -53,6 +57,7 @@ export function ScrollReturnIndicator() {
             : faded
               ? "pointer-events-none opacity-0"
               : "pointer-events-none opacity-100",
+        dockVisible && "pointer-events-none opacity-0",
       )}
       aria-label={isEnd ? "Back to top" : "Scroll progress"}
       style={{

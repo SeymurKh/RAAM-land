@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MotionConfig } from "framer-motion";
+import { RadioDock } from "@/components/radio/RadioDock";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -69,6 +70,7 @@ export default function RootLayout({
             Skip to content
           </a>
           {children}
+          <RadioDock />
         </MotionConfig>
       </body>
     </html>

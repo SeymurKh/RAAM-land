@@ -14,6 +14,7 @@ function AdminNav() {
     { href: "/admin/venue", label: "Venue" },
     { href: "/admin/media", label: "Media" },
     { href: "/admin/stream", label: "Stream" },
+    { href: "/admin/radio", label: "Radio" },
   ];
 
   return (

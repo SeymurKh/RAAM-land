@@ -141,7 +141,14 @@ export function RadioTransport({
   const iconSize = compact ? 16 : 20;
 
   return (
-    <div className="flex w-full flex-col items-center gap-5">
+    <div
+      className={cn(
+        "flex flex-col items-center",
+        // в доке (compact) — по содержимому: иначе w-full в flex-строке
+        // съедает всю ширину пилюли и текстовый блок схлопывается в ноль
+        compact ? "w-auto gap-0" : "w-full gap-5",
+      )}
+    >
       <button
         type="button"
         onClick={radioToggle}

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FluidButton } from "@/components/FluidButton";
+import { MediaArchive } from "@/components/MediaArchive";
 import { MotionReveal } from "@/components/MotionReveal";
 import type { VenuePageContent } from "@/types/content";
 
@@ -98,13 +99,12 @@ export function VenueEventsSection({ events }: VenueEventsSectionProps) {
         </MotionReveal>
       </div>
 
-      {/* Media archive is temporarily hidden on the RSB page.
-          To bring it back: restore the MediaArchive import and uncomment this block.
-          (the component still lives in components/MediaArchive.tsx.)
-      <div className="mx-auto max-w-7xl">
-        <MediaArchive />
-      </div>
-      */}
+      {/* Media archive (hidden by default; toggle in admin: Venue -> Events) */}
+      {events.showArchive ? (
+        <div className="mx-auto max-w-7xl">
+          <MediaArchive />
+        </div>
+      ) : null}
     </section>
   );
 }

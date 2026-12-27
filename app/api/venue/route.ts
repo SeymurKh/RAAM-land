@@ -349,6 +349,8 @@ function normalizeVenue(
     if ("cta" in body.events) events.cta = normalizeCta(body.events.cta);
     if ("gallery" in body.events)
       events.gallery = normalizeImages(body.events.gallery);
+    if ("showArchive" in body.events)
+      events.showArchive = Boolean(body.events.showArchive);
     result.events = events;
   }
 

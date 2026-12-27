@@ -210,6 +210,8 @@ export interface VenuePageContent {
     manifesto: string[];
     cta: VenueCTA;
     gallery: VenueImage[];
+    /** Показывать медиа-архив под коллажем (по умолчанию скрыт). */
+    showArchive?: boolean;
   };
   bar: {
     eyebrow: string;

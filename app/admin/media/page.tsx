@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { formatDuration } from "@/lib/radio-schedule";
 import type { MediaItem } from "@/types/content";
 
 export default function AdminMedia() {
@@ -9,7 +10,7 @@ export default function AdminMedia() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/media?limit=50")
+    fetch("/api/media?limit=200")
       .then((response) => response.json())
       .then((data) => {
         setItems(data.items);
@@ -42,6 +43,11 @@ export default function AdminMedia() {
         </Link>
       </div>
 
+      <p className="text-xs text-stone-500">
+        Audio items can be used in the local radio rotation (Radio menu). The
+        archive block on the RSB page is hidden by default (Venue - Events).
+      </p>
+
       {loading ? (
         <p className="text-stone-400">Loading...</p>
       ) : items.length === 0 ? (
@@ -51,16 +57,20 @@ export default function AdminMedia() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0b0a09] px-6 py-4"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b0a09] px-6 py-4"
             >
-              <div>
-                <p className="font-semibold text-white">{item.title}</p>
-                <p className="text-sm text-stone-400">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-white">{item.title}</p>
+                <p className="truncate text-sm text-stone-400">
                   {item.kind}
                   {item.provider ? ` / ${item.provider}` : ""} / {item.date}
+                  {item.artist ? ` / ${item.artist}` : ""}
+                  {item.durationSec
+                    ? ` / ${formatDuration(item.durationSec)}`
+                    : ""}
                 </p>
               </div>
-              <div className="flex gap-3">
+              <div className="flex shrink-0 gap-3">
                 <Link
                   href={`/admin/media/${item.id}/edit`}
                   className="text-xs uppercase tracking-[0.2em] text-stone-400 transition hover:text-white"

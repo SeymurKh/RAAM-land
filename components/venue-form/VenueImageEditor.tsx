@@ -336,12 +336,20 @@ export function HeroColumnsEditor({
             <p className="mt-1.5 text-center text-[0.65rem] uppercase tracking-[0.22em] text-stone-500">
               Column {index + 1}
             </p>
+            <p className="mt-0.5 text-center text-[0.6rem] leading-4 text-stone-500">
+              {index === 0
+                ? "Mobile + desktop"
+                : index === 1
+                  ? "Desktop only"
+                  : "Desktop only - replaced by Radio when enabled"}
+            </p>
           </div>
         ))}
       </div>
       <p className="mt-2 text-xs text-stone-500">
         Photo (up to 5MB) or video MP4/WebM (up to 100MB) — video is compressed
-        to 9:16, muted loop.
+        to 9:16, muted loop. Mobile shows Column 1 only (single video, no
+        carousel); Column 3 is replaced by the radio card when radio is on.
       </p>
       {error ? <p className="mt-2 text-xs text-red-400">{error}</p> : null}
     </div>

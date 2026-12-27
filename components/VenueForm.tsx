@@ -98,6 +98,12 @@ export function VenueForm({ venue, onSaved }: VenueFormProps) {
           values={form.tags}
           onChange={(tags) => updateField("tags", tags)}
         />
+        <p className="text-xs text-stone-500">
+          Tags become section buttons in the hero: Streaming - Live streaming,
+          Music - The Bar, Events - Events, Production - Production, Coaching -
+          Coaching (also: Bar, Menu, Contacts, Live). Any other word stays plain
+          text.
+        </p>
         <HeroColumnsEditor
           label="Hero columns (9:16) - photo / video"
           columns={form.heroColumns ?? []}
@@ -291,8 +297,20 @@ export function VenueForm({ venue, onSaved }: VenueFormProps) {
           onChange={(gallery) => updateSection("events", { gallery })}
           max={3}
         />
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-stone-200/80">
+          <input
+            type="checkbox"
+            checked={Boolean(form.events.showArchive)}
+            onChange={(event) =>
+              updateSection("events", { showArchive: event.target.checked })
+            }
+            className="h-4 w-4 accent-[#E82919]"
+          />
+          Show media archive under the collage
+        </label>
         <p className="text-xs text-stone-500">
-          The media archive below the collage is managed in the Media menu.
+          Media items are managed in the Media menu (audio sets for the live
+          radio are uploaded there too). The archive is hidden by default.
         </p>
       </div>
 

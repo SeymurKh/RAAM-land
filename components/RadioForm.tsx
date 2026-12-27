@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, RefreshCw } from "lucide-react";
 import { isLocalUpload } from "@/lib/media";
 import { formatDuration } from "@/lib/radio-schedule";
 import { probeSoundcloudTracks } from "@/lib/soundcloud";
@@ -28,6 +28,7 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
   const [source, setSource] = useState<RadioSource>(radio.source);
   const [soundcloudUrl, setSoundcloudUrl] = useState(radio.soundcloudUrl ?? "");
   const [trackIds, setTrackIds] = useState<string[]>(radio.localTrackIds);
+  const [scTracks, setScTracks] = useState<SoundcloudTrack[] | null>(null);
   const [showOnHome, setShowOnHome] = useState(radio.showOnHome);
   const [showOnVenue, setShowOnVenue] = useState(radio.showOnVenue);
   const [label, setLabel] = useState(radio.label);
@@ -95,6 +96,36 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
     });
   }
 
+  /** SoundCloud tracks shown in the form: freshly read or from the saved schedule. */
+  const visibleScTracks: SoundcloudTrack[] =
+    scTracks ??
+    radio.tracks.map((track) => ({
+      title: track.title,
+      artist: track.artist,
+      durationSec: track.durationSec,
+    }));
+  const scTotalSec = visibleScTracks.reduce(
+    (sum, track) => sum + (track.durationSec || 0),
+    0,
+  );
+
+  async function rereadSoundcloud() {
+    const url = soundcloudUrl.trim();
+    if (!url) {
+      setError("Paste a SoundCloud URL first");
+      return;
+    }
+    setError(null);
+    setStatus("Reading SoundCloud playlist...");
+    const probed = await probeSoundcloudTracks(url);
+    setStatus(null);
+    if (probed.length === 0) {
+      setError("Could not read SoundCloud tracks — check the URL or try again");
+      return;
+    }
+    setScTracks(probed);
+  }
+
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
@@ -103,13 +134,14 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
 
     // SoundCloud: длительности треков нужны для общего расписания эфира —
     // снимаем их виджетом, если ссылка новая или длительностей ещё нет
-    let soundcloudTracks: SoundcloudTrack[] | undefined;
+    let soundcloudTracks: SoundcloudTrack[] | undefined = scTracks ?? undefined;
     const url = soundcloudUrl.trim();
     const urlChanged = url !== (radio.soundcloudUrl ?? "");
     const missingMeta = radio.tracks.some((track) => !track.artist);
     if (
       source === "soundcloud" &&
       url &&
+      !soundcloudTracks &&
       (urlChanged || radio.tracks.length === 0 || missingMeta)
     ) {
       setStatus("Reading SoundCloud playlist...");
@@ -146,6 +178,7 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
       return;
     }
     onSaved(data as RadioPayload);
+    if (soundcloudTracks) setScTracks(soundcloudTracks);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   }
@@ -224,23 +257,64 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
 
       {/* SoundCloud URL */}
       {source === "soundcloud" ? (
-        <div>
-          <label className={labelClass}>SoundCloud URL</label>
-          <input
-            className={inputClass}
-            value={soundcloudUrl}
-            onChange={(event) => setSoundcloudUrl(event.target.value)}
-            placeholder="https://soundcloud.com/raamlabel/sets/raam-radio"
-          />
-          <p className="mt-1 text-xs text-stone-500">
-            Paste a link to a set, playlist, profile or single track. Track
-            durations are read from SoundCloud on save — they define the shared
-            live schedule (same track for every listener).
-          </p>
-          {radio.tracks.length > 0 ? (
-            <p className="mt-2 text-xs uppercase tracking-[0.2em] text-stone-400">
-              {radio.tracks.length} tracks · loop {formatDuration(radio.totalSec)}
+        <div className="space-y-3">
+          <div>
+            <label className={labelClass}>SoundCloud URL</label>
+            <div className="flex gap-2">
+              <input
+                className={inputClass}
+                value={soundcloudUrl}
+                onChange={(event) => {
+                  setSoundcloudUrl(event.target.value);
+                  setScTracks(null);
+                }}
+                placeholder="https://soundcloud.com/raamlabel/sets/raam-radio"
+              />
+              <button
+                type="button"
+                onClick={rereadSoundcloud}
+                disabled={saving || !soundcloudUrl.trim()}
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-4 text-sm text-stone-100 transition hover:bg-white/6 disabled:opacity-50"
+              >
+                <RefreshCw size={14} />
+                Re-read
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-stone-500">
+              Paste a link to a set, playlist, profile or single track. Track
+              durations and artists are read from SoundCloud — they define the
+              shared live schedule (same track for every listener). Press
+              Re-read if the playlist changed on SoundCloud.
             </p>
+          </div>
+
+          {visibleScTracks.length > 0 ? (
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-stone-400">
+                {visibleScTracks.length} tracks · loop {formatDuration(scTotalSec)}
+              </p>
+              <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                {visibleScTracks.map((track, index) => (
+                  <div
+                    key={`${track.title}-${index}`}
+                    className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm"
+                  >
+                    <span className="w-6 shrink-0 text-right text-xs tabular-nums text-stone-500">
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-stone-100">
+                      {track.artist ? (
+                        <span className="text-stone-300">{track.artist} — </span>
+                      ) : null}
+                      {track.title}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-stone-400">
+                      {formatDuration(track.durationSec)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : null}
         </div>
       ) : null}

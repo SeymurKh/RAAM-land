@@ -163,21 +163,19 @@ export function MediaForm({ mode, item }: MediaFormProps) {
         />
       </div>
 
-      {detected?.kind === "audio" || item?.kind === "audio" ? (
-        <div>
-          <label className={labelClass}>Artist</label>
-          <input
-            className={inputClass}
-            value={artist}
-            onChange={(event) => setArtist(event.target.value)}
-            placeholder="Artist name"
-          />
-          <p className="mt-1 text-xs text-stone-500">
-            Optional. Shown together with the track title in the live radio
-            player.
-          </p>
-        </div>
-      ) : null}
+      <div>
+        <label className={labelClass}>Artist</label>
+        <input
+          className={inputClass}
+          value={artist}
+          onChange={(event) => setArtist(event.target.value)}
+          placeholder="Artist name"
+        />
+        <p className="mt-1 text-xs text-stone-500">
+          Optional. Used for audio sets: shown together with the track title in
+          the live radio player.
+        </p>
+      </div>
 
       <div>
         <label className={labelClass}>Date</label>

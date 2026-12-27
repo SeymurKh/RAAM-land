@@ -11,7 +11,8 @@ export default function AdminRadioPage() {
   useEffect(() => {
     Promise.all([
       fetch("/api/radio").then((response) => response.json()),
-      fetch("/api/media?limit=50").then((response) => response.json()),
+      // Only audio items matter for the local rotation (API limit is capped at 200)
+      fetch("/api/media?kind=audio&limit=200").then((response) => response.json()),
     ]).then(([radioData, mediaData]) => {
       setRadio(radioData as RadioPayload);
       setMedia((mediaData.items ?? []) as MediaItem[]);

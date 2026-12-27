@@ -8,6 +8,28 @@ import { radioHasSource, useRadio } from "@/lib/radio-store";
 import type { HeroMedia, VenuePageContent } from "@/types/content";
 import type { ReactNode } from "react";
 
+/** RSB section anchors for hero tags (free text from admin -> page section). */
+const VENUE_TAG_ANCHORS: Record<string, string> = {
+  streaming: "#venue-live",
+  live: "#venue-live",
+  music: "#venue-bar",
+  bar: "#venue-bar",
+  menu: "#venue-menu",
+  events: "#venue-events",
+  event: "#venue-events",
+  production: "#venue-production",
+  coaching: "#venue-coaching",
+  courses: "#venue-coaching",
+  contacts: "#venue-contacts",
+  contact: "#venue-contacts",
+};
+
+/** Section anchor for a tag (undefined -> the tag stays plain text). */
+function venueTagAnchor(tag: string): string | undefined {
+  const key = tag.toLowerCase().replace(/[^a-z]/g, "");
+  return VENUE_TAG_ANCHORS[key];
+}
+
 /** Рамка слота колонки 9:16 — общая для медиа и карточки радио. */
 function SlotFrame({ children }: { children: ReactNode }) {
   return (
@@ -161,15 +183,30 @@ export function VenueHero({ venue }: VenueHeroProps) {
 
         {venue.tags.length > 0 ? (
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {venue.tags.map((tag) => (
-              <span
-                key={tag}
-                className="flex items-center gap-4 text-xs uppercase tracking-[0.32em] text-stone-200/75"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E82919]" />
-                {tag}
-              </span>
-            ))}
+            {venue.tags.map((tag) => {
+              const anchor = venueTagAnchor(tag);
+              const dot = (
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E82919] transition group-hover:scale-125 group-hover:shadow-[0_0_10px_rgba(232,41,25,0.9)]" />
+              );
+              return anchor ? (
+                <a
+                  key={tag}
+                  href={anchor}
+                  className="group pointer-events-auto -mx-3 inline-flex items-center gap-4 rounded-full border border-transparent px-3 py-1 text-xs uppercase tracking-[0.32em] text-stone-200/75 transition hover:border-white/15 hover:bg-white/5 hover:text-white active:scale-[0.98]"
+                >
+                  {dot}
+                  {tag}
+                </a>
+              ) : (
+                <span
+                  key={tag}
+                  className="group flex items-center gap-4 text-xs uppercase tracking-[0.32em] text-stone-200/75"
+                >
+                  {dot}
+                  {tag}
+                </span>
+              );
+            })}
           </div>
         ) : null}
 

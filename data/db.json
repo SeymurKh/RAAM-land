@@ -228,7 +228,7 @@
       "highlights": [
         "Nearly 10 years in music production",
         "Mentor in the coaching program",
-        "Stands out for his versatility in music production, creating across R&B, trap and hip-hop for Azerbaijan’s rap scene, as well as downtempo, experimental, alternative and various electronic genres."
+        "Versatile music producer across genres"
       ],
       "portfolio": [
         {
@@ -483,7 +483,7 @@
       "category": "Collaboration",
       "status": "Active",
       "accent": "Club / Interviews / Video Sets",
-      "order": 1,
+      "order": 3,
       "youtubeUrl": "https://www.youtube.com/playlist?list=PLXMe8QzaK6KR5z3A3WtLCXzsGmX8WvWQh",
       "videos": [
         {
@@ -511,7 +511,7 @@
       "category": "Audio Visual Series",
       "status": "Active",
       "accent": "High BPM / Visual Production",
-      "order": 4,
+      "order": 5,
       "youtubeUrl": "https://www.youtube.com/playlist?list=PLXMe8QzaK6KTjYTv9sNTbJqtszfohb7B5",
       "videos": [
         {
@@ -538,7 +538,7 @@
       "category": "Audio Series",
       "status": "Active",
       "accent": "Real-time DJ Performances",
-      "order": 5,
+      "order": 6,
       "youtubeUrl": "https://youtube.com/playlist?list=PLXMe8QzaK6KSM-Hjia_RE5euiS75RXDao&si=oJYYS4ECGlviSxad",
       "videos": [
         {
@@ -570,7 +570,7 @@
       "category": "Audio Visual Series",
       "status": "Active",
       "accent": "Intimate Sets / Vinyl Aesthetic",
-      "order": 6,
+      "order": 7,
       "youtubeUrl": "https://youtube.com/playlist?list=PLXMe8QzaK6KSV0OBvj_fOEoq8PPbsltA2&si=ehU1mjUECC4KBGgd",
       "videos": [
         {
@@ -602,7 +602,7 @@
       "category": "Audio Visual Series",
       "status": "Active",
       "accent": "Atmospheric Video Sets / Music & Nature",
-      "order": 3,
+      "order": 4,
       "videos": [
         {
           "id": "v-1783540021996",
@@ -654,8 +654,18 @@
       "videos": [
         {
           "id": "v-1788973546283",
-          "title": "Pedro LIVE @ Full Moon Party (Tivat, Montenegro)",
+          "title": "Pedro",
           "url": "https://youtu.be/SbcX1Cqoh7o?si=CzOztahrnF2V21XF"
+        },
+        {
+          "id": "v-1793898858251",
+          "title": "Shayyo",
+          "url": "https://youtu.be/8HyGoeTy9zo"
+        },
+        {
+          "id": "v-1796567428515",
+          "title": "Farik Interlude",
+          "url": "https://youtu.be/3oh4hi9_pVE?si=gIP3UzGOD5G5uFsJ"
         }
       ],
       "description": [
@@ -665,14 +675,30 @@
       "image": "/uploads/projects/fullmoonparty.jpg",
       "brightness": 45,
       "imagePosition": "50% 50% 1.0"
+    },
+    {
+      "id": "airgrooves",
+      "title": "Air Grooves",
+      "category": "Collaboration",
+      "status": "Active",
+      "accent": "Airport Video Sets",
+      "order": 1,
+      "videos": [],
+      "description": [
+        "COMING SOON...",
+        "\"AirGrooves\" is a new chapter in the serial audio-visual music project by the independent label RAAM. We create professional audio-visual sets in iconic and aesthetically appealing locations. Now our goal is to merge modern electronic music with the unique architecture and dynamic atmosphere of the country's main airport."
+      ],
+      "image": "/uploads/projects/airgrooves.jpg?v=1793901897494",
+      "imagePosition": "99% 57% 1.0",
+      "brightness": 45
     }
   ],
   "stream": {
     "isLive": false,
-    "disabled": true,
+    "disabled": false,
     "source": "twitch",
     "streamTitle": "RAAM Live Session",
-    "nextStreamDate": "2026-10-30T18:00:00.000Z",
+    "nextStreamDate": "2026-11-27T17:00:00.000Z",
     "twitchChannel": "RAAMLabel"
   },
   "venue": {
@@ -1097,8 +1123,8 @@
       ]
     },
     "contacts": {
-      "address": "12 Tarlan Aliyarbeyov st., Baku, Azerbaijan",
-      "hours": "Thu, Fri, Sat, Sun · 20:00-04:00"
+      "address": "17 Tarlan Aliyarbeyov st., Baku, Azerbaijan",
+      "hours": "Thu-Sat 20:00 - 04:00; Sun 18:00-00:00"
     },
     "heroColumns": [
       {
@@ -1136,8 +1162,7 @@
           "bullets": [
             "DJ set audio recording",
             "Single-camera video shoot",
-            "Raw files delivered",
-            "No video editing",
+            "Raw files delivered (No video editing)",
             "Audio mastering"
           ],
           "result": "Result: an audio recording and raw video.",
@@ -1190,7 +1215,7 @@
             {
               "id": "ap-1",
               "name": "Audio Recording + Free Mastering",
-              "price": "20 AZN",
+              "price": "30 AZN",
               "order": 1
             },
             {
@@ -1258,7 +1283,7 @@
             {
               "id": "ve-1",
               "name": "Live Stream Delivery",
-              "price": "20 AZN",
+              "price": "30 AZN",
               "order": 1
             },
             {
@@ -1383,5 +1408,92 @@
       "url": "/uploads/media/the-sound-is-already-here.mp4?v=1793444856557",
       "image": "/uploads/media/the-sound-is-already-here-poster.jpg?v=1793444856557"
     }
-  ]
+  ],
+  "radio": {
+    "enabled": true,
+    "source": "soundcloud",
+    "soundcloudUrl": "https://soundcloud.com/raamlabel",
+    "localTrackIds": [],
+    "soundcloudTracks": [
+      {
+        "title": "RAAM × FULL MOON #2 (Tivat, Montenegro) | Deep House | Tech House",
+        "durationSec": 5872.92
+      },
+      {
+        "title": "Resident Station #004 LIVE @ Radio Stream Bar (01.11.2026)",
+        "durationSec": 3430.41
+      },
+      {
+        "title": "Resident Station #002 LIVE @ Radio Stream Bar (01.11.2026)",
+        "durationSec": 2650.22
+      },
+      {
+        "title": "Resident Station #005 LIVE @ Radio Stream Bar (01.11.2026)",
+        "durationSec": 3331.96
+      },
+      {
+        "title": "Resident Station #001 LIVE @ Radio Stream Bar (01.11.2026)",
+        "durationSec": 3242.43
+      },
+      {
+        "title": "RAAM × FULL MOON #1 (Tivat, Montenegro) | Deep House | Deep Tech | House",
+        "durationSec": 7478.09
+      },
+      {
+        "title": "UpTempo Jams #2 | Hard House | Bounce | Trance | Fast Groove",
+        "durationSec": 3865.52
+      },
+      {
+        "title": "UpTempo Jams #1 | House | UK Bass | Acid | Fast Groove",
+        "durationSec": 3931.09
+      },
+      {
+        "title": "RAAM × FOMO 02 [23.01.26] House | Tech House | Melodic Techno",
+        "durationSec": 5266.6
+      },
+      {
+        "title": "RAAM × FOMO 01 [23.01.26] House | Tech House | Melodic House",
+        "durationSec": 7443.85
+      },
+      {
+        "title": "RAAM Live #3 - Shayyo | Indie Dance | Tech House",
+        "durationSec": 3606.57
+      },
+      {
+        "title": "RAAM Live #2 - Zövgue | Melodic House | Deep House",
+        "durationSec": 3485.27
+      },
+      {
+        "title": "Grape Grooves Ep.6 - Narahat",
+        "durationSec": 3914.81
+      },
+      {
+        "title": "Grape Grooves Ep.5 - Shayyo",
+        "durationSec": 4400.18
+      },
+      {
+        "title": "Grape Grooves Ep.4 - Tali Muss",
+        "durationSec": 5785.9
+      },
+      {
+        "title": "Grape Grooves Ep.3 - Pedro",
+        "durationSec": 4614.99
+      },
+      {
+        "title": "Grape Grooves Ep.2 - Ilkevich",
+        "durationSec": 3320.13
+      },
+      {
+        "title": "Grape Grooves Ep.1 - Farik Interlude",
+        "durationSec": 4469.46
+      },
+      {
+        "title": "RAAM Live #1 - Shayyo [AZ] b2b Pedro [PR] | Tech House",
+        "durationSec": 17215.09
+      }
+    ],
+    "showOnHome": true,
+    "showOnVenue": true,
+    "label": "Live radio stream"
+  }
 }

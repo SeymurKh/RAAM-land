@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { radioHasSource, useRadio } from "@/lib/radio-store";
 import { RadioEqualizer, RadioTransport } from "@/components/radio/RadioControls";
+import { MarqueeText } from "@/components/radio/MarqueeText";
 
 const COLLAPSED_KEY = "raam.radio.dock.collapsed";
 
@@ -73,7 +74,7 @@ export function RadioDock() {
                 {radio.artist}
               </p>
             ) : null}
-            <p className="truncate text-xs text-stone-100 sm:text-sm">{title}</p>
+            <MarqueeText text={title} className="text-xs text-stone-100 sm:text-sm" />
           </div>
         </div>
 

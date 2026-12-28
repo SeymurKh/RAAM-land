@@ -297,6 +297,23 @@ select {
   background: transparent;
 }
 
+/* Radio marquee: long track titles scroll instead of truncating
+   (see components/radio/MarqueeText.tsx) */
+@keyframes radio-marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.radio-marquee {
+  animation: radio-marquee linear infinite;
+  will-change: transform;
+}
+
 /* Touch-friendly active states for artist cards on mobile */
 @media (hover: none) {
   .artist-name-3d:active {

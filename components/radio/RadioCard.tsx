@@ -8,6 +8,7 @@ import {
   RadioTopoLines,
   RadioTransport,
 } from "@/components/radio/RadioControls";
+import { MarqueeText } from "@/components/radio/MarqueeText";
 
 /**
  * Горизонтальная карточка Live Radio для секции #live на главной.
@@ -58,7 +59,7 @@ export function RadioCard() {
               {radio.artist}
             </p>
           ) : null}
-          <p className="mt-1 truncate text-sm text-stone-100">{title}</p>
+          <MarqueeText text={title} className="mt-1 text-sm text-stone-100" />
         </div>
       </div>
 

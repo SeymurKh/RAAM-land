@@ -7,6 +7,7 @@ import {
   RadioTopoLines,
   RadioTransport,
 } from "@/components/radio/RadioControls";
+import { MarqueeText } from "@/components/radio/MarqueeText";
 
 /**
  * Карточка Live Radio в hero Radio Stream Bar (третья колонка).
@@ -62,9 +63,10 @@ export function RadioHeroCard() {
               {radio.artist}
             </p>
           ) : null}
-          <p className="truncate text-[0.6rem] uppercase tracking-[0.24em] text-stone-200/80 sm:text-[0.65rem]">
-            {title}
-          </p>
+          <MarqueeText
+            text={title}
+            className="text-[0.6rem] uppercase tracking-[0.24em] text-stone-200/80 sm:text-[0.65rem]"
+          />
         </div>
       </div>
 

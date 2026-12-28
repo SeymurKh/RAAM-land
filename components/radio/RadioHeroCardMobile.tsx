@@ -7,6 +7,7 @@ import {
   RadioTopoLines,
   RadioTransport,
 } from "@/components/radio/RadioControls";
+import { MarqueeText } from "@/components/radio/MarqueeText";
 
 /**
  * Mobile radio card in the RSB hero (stacked layout, per mobile mockup).
@@ -66,9 +67,10 @@ export function RadioHeroCardMobile() {
             {radio.artist}
           </p>
         ) : null}
-        <p className="truncate text-[0.65rem] uppercase tracking-[0.24em] text-stone-200/80">
-          {title}
-        </p>
+        <MarqueeText
+          text={title}
+          className="text-[0.65rem] uppercase tracking-[0.24em] text-stone-200/80"
+        />
       </div>
 
       {/* Transport: play/pause only + volume */}

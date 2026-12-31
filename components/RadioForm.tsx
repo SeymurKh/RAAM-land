@@ -29,6 +29,7 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
   const [soundcloudUrl, setSoundcloudUrl] = useState(radio.soundcloudUrl ?? "");
   const [trackIds, setTrackIds] = useState<string[]>(radio.localTrackIds);
   const [scTracks, setScTracks] = useState<SoundcloudTrack[] | null>(null);
+  const [scDirty, setScDirty] = useState(false);
   const [showOnHome, setShowOnHome] = useState(radio.showOnHome);
   const [showOnVenue, setShowOnVenue] = useState(radio.showOnVenue);
   const [label, setLabel] = useState(radio.label);
@@ -124,6 +125,7 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
       return;
     }
     setScTracks(probed);
+    setScDirty(true);
   }
 
   async function handleSave(event: React.FormEvent) {
@@ -132,25 +134,23 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
     setSaved(false);
     setError(null);
 
-    // SoundCloud: длительности треков нужны для общего расписания эфира —
-    // снимаем их виджетом, если ссылка новая или длительностей ещё нет
+    // SoundCloud: всегда перечитываем плейлист при сохранении — так обновляются
+    // кредиты артистов (publisher_metadata.artist) и длительности. Если виджет
+    // не ответил, а кэш уже есть — сохраняем со старым кэшем.
     let soundcloudTracks: SoundcloudTrack[] | undefined = scTracks ?? undefined;
     const url = soundcloudUrl.trim();
-    const urlChanged = url !== (radio.soundcloudUrl ?? "");
-    const missingMeta = radio.tracks.some((track) => !track.artist);
-    if (
-      source === "soundcloud" &&
-      url &&
-      !soundcloudTracks &&
-      (urlChanged || radio.tracks.length === 0 || missingMeta)
-    ) {
+    if (source === "soundcloud" && url && !soundcloudTracks) {
       setStatus("Reading SoundCloud playlist...");
       const probed = await probeSoundcloudTracks(url);
       if (probed.length > 0) {
         soundcloudTracks = probed;
-      } else {
+      } else if (radio.tracks.length === 0) {
         setError(
           "Could not read SoundCloud tracks — live sync will be unavailable until re-saved",
+        );
+      } else {
+        setError(
+          "Could not re-read SoundCloud tracks — saved with the previous playlist data",
         );
       }
     }
@@ -179,6 +179,7 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
     }
     onSaved(data as RadioPayload);
     if (soundcloudTracks) setScTracks(soundcloudTracks);
+    setScDirty(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   }
@@ -287,6 +288,17 @@ export function RadioForm({ radio, media, onSaved }: RadioFormProps) {
               Re-read if the playlist changed on SoundCloud.
             </p>
           </div>
+
+          {scDirty ? (
+            <p className="text-xs uppercase tracking-[0.2em] text-amber-400/90">
+              Unsaved — press Save to apply
+            </p>
+          ) : radio.soundcloudFetchedAt ? (
+            <p className="text-xs uppercase tracking-[0.2em] text-stone-500">
+              Playlist read: {" "}
+              {new Date(radio.soundcloudFetchedAt).toLocaleString()}
+            </p>
+          ) : null}
 
           {visibleScTracks.length > 0 ? (
             <div>

@@ -248,6 +248,8 @@ export interface RadioConfig {
   localTrackIds: string[];
   /** Длительности звуков SoundCloud-плейлиста (снимаются виджетом в админке). */
   soundcloudTracks?: SoundcloudTrack[];
+  /** Когда последний раз перечитывались метаданные SoundCloud (ISO). */
+  soundcloudFetchedAt?: string;
   showOnHome: boolean;
   showOnVenue: boolean;
   label: string;
@@ -269,6 +271,8 @@ export interface RadioPayload {
   enabled: boolean;
   source: RadioSource;
   soundcloudUrl?: string;
+  /** Когда последний раз перечитывались метаданные SoundCloud (ISO). */
+  soundcloudFetchedAt?: string;
   localTrackIds: string[];
   showOnHome: boolean;
   showOnVenue: boolean;

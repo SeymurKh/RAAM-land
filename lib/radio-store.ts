@@ -4,9 +4,11 @@ import { useSyncExternalStore } from "react";
 import { radioPositionAt } from "@/lib/radio-schedule";
 import {
   createHiddenSoundcloudWidget,
+  soundArtist,
   waitWidgetReady,
   widgetGetter,
   type HiddenWidget,
+  type SoundcloudSound,
   type SoundcloudWidget,
 } from "@/lib/soundcloud";
 import type { RadioPayload, RadioTrack } from "@/types/content";
@@ -74,6 +76,24 @@ function patchTrack(track: RadioTrack) {
   if (state.title !== track.title || state.artist !== artist) {
     patch({ title: track.title, artist });
   }
+}
+
+/**
+ * Применяет метаданные звука SoundCloud (приоритет — живой ответ виджета).
+ * Артист берётся из publisher_metadata.artist (кредит артиста), фолбэк —
+ * uploader и затем кэш расписания.
+ */
+function applyScSound(
+  sound: SoundcloudSound | null | undefined,
+  fallback?: RadioTrack,
+) {
+  const title =
+    (sound?.title ? String(sound.title) : "").trim() || fallback?.title || "";
+  const artist = soundArtist(sound ?? undefined) || fallback?.artist || "";
+  const next: Partial<RadioState> = {};
+  if (title && title !== state.title) next.title = title;
+  if (artist && artist !== state.artist) next.artist = artist;
+  if (Object.keys(next).length > 0) patch(next);
 }
 
 /** Есть ли что играть (фича включена и источник настроен). */
@@ -376,15 +396,9 @@ function ensureSoundcloud(url: string): Promise<SoundcloudWidget | null> {
     if (events) {
       widget.bind(events.PLAY, () => {
         patch({ playing: true, error: null });
-        // «Исполнитель + трек» из самого виджета (user.username есть в sound)
-        widget.getCurrentSound((sound) => {
-          const title = sound?.title ? String(sound.title) : "";
-          const artist = sound?.user?.username
-            ? String(sound.user.username)
-            : "";
-          if (title) patch({ title });
-          if (artist) patch({ artist });
-        });
+        // «Исполнитель + трек» из самого виджета: publisher_metadata.artist
+        // (кредит артиста), фолбэк — uploader
+        widget.getCurrentSound((sound) => applyScSound(sound));
       });
       widget.bind(events.PAUSE, () => patch({ playing: false }));
       widget.bind(events.FINISH, () => {
@@ -448,19 +462,27 @@ async function resyncSoundcloud(force = false): Promise<void> {
   const live = livePosition();
   if (!live) return;
 
-  patchTrack(live.track);
-
   const currentIndex = await widgetGetter<number>((callback) =>
     widget.getCurrentSoundIndex(callback),
   );
-  if (currentIndex === null) return;
+  if (currentIndex === null) {
+    patchTrack(live.track);
+    return;
+  }
 
   if (currentIndex !== live.index) {
+    // Broadcast moved to another track — switch and take live metadata
+    patchTrack(live.track);
     widget.skip(live.index);
     widget.play();
     widget.seekTo(Math.round(live.offsetSec * 1000));
+    widget.getCurrentSound((sound) => applyScSound(sound, live.track));
     return;
   }
+
+  // Same track: live SoundCloud metadata wins (artist credits may change on
+  // SoundCloud), the cached schedule is only a fallback.
+  widget.getCurrentSound((sound) => applyScSound(sound, live.track));
 
   const positionMs = await widgetGetter<number>((callback) =>
     widget.getPosition(callback),

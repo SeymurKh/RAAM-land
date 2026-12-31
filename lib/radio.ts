@@ -152,6 +152,7 @@ export function buildRadioPayload(
     enabled: config.enabled,
     source: config.source,
     soundcloudUrl: config.soundcloudUrl,
+    soundcloudFetchedAt: config.soundcloudFetchedAt,
     localTrackIds: config.localTrackIds,
     showOnHome: config.showOnHome,
     showOnVenue: config.showOnVenue,

@@ -87,6 +87,15 @@ export async function PUT(request: NextRequest) {
     partial.soundcloudTracks = [];
   }
 
+  // Отметка свежести метаданных SoundCloud: ставим при перечитывании треков
+  // и сбрасываем, если ссылка сменилась без новых данных
+  if (partial.soundcloudTracks !== undefined) {
+    partial.soundcloudFetchedAt =
+      partial.soundcloudTracks.length > 0
+        ? new Date().toISOString()
+        : undefined;
+  }
+
   const config = await updateRadio(partial);
 
   // Локальные сеты: досчитать и зафиксировать длительности в записях медиа

@@ -13,10 +13,23 @@ const SC_EMBED_BASE = "https://w.soundcloud.com/player/";
 
 export interface SoundcloudSound {
   title?: string;
-  /** Владелец/исполнитель трека. */
+  /** Владелец (uploader) трека. */
   user?: { username?: string };
+  /** Метаданные публикации: artist — имя артиста, отображаемое SoundCloud. */
+  publisher_metadata?: { artist?: string };
   /** Длительность, мс. */
   duration?: number;
+}
+
+/**
+ * Имя артиста трека SoundCloud: приоритет у publisher_metadata.artist
+ * (его SoundCloud показывает над названием), фолбэк — uploader (user.username).
+ */
+export function soundArtist(sound?: SoundcloudSound | null): string | undefined {
+  const fromMeta = sound?.publisher_metadata?.artist?.trim();
+  if (fromMeta) return fromMeta;
+  const fromUser = sound?.user?.username?.trim();
+  return fromUser || undefined;
 }
 
 export interface SoundcloudWidget {
@@ -56,7 +69,7 @@ export interface HiddenWidget {
 }
 
 /** URL embed-виджета с нашими параметрами. */
-export function soundcloudEmbedSrc(url: string): string {
+export function soundcloudEmbedSrc(url: string, cacheBust = false): string {
   const params = new URLSearchParams({
     url,
     color: "#E82919",
@@ -70,6 +83,8 @@ export function soundcloudEmbedSrc(url: string): string {
     // несколько виджетов на странице не должны глушить друг друга
     single_active: "false",
   });
+  // Обход CDN-кэша w.soundcloud.com при перечитывании метаданных
+  if (cacheBust) params.set("_", String(Date.now()));
   return `${SC_EMBED_BASE}?${params.toString()}`;
 }
 
@@ -99,13 +114,14 @@ export function loadSoundcloudApi(): Promise<SoundcloudGlobal | null> {
 /** Скрытый виджет 1×1 вне вьюпорта (обязан быть в DOM, иначе не играет). */
 export async function createHiddenSoundcloudWidget(
   url: string,
+  cacheBust = false,
 ): Promise<HiddenWidget | null> {
   if (typeof window === "undefined") return null;
   const sc = await loadSoundcloudApi();
   if (!sc) return null;
 
   const iframe = document.createElement("iframe");
-  iframe.src = soundcloudEmbedSrc(url);
+  iframe.src = soundcloudEmbedSrc(url, cacheBust);
   iframe.allow = "autoplay";
   iframe.title = "RAAM Radio";
   iframe.tabIndex = -1;
@@ -172,7 +188,7 @@ export function widgetGetter<T>(
 export async function probeSoundcloudTracks(
   url: string,
 ): Promise<SoundcloudTrack[]> {
-  const hidden = await createHiddenSoundcloudWidget(url);
+  const hidden = await createHiddenSoundcloudWidget(url, true);
   if (!hidden) return [];
   try {
     const ready = await waitWidgetReady(hidden.widget, 6000);
@@ -185,7 +201,7 @@ export async function probeSoundcloudTracks(
     return sounds
       .map((sound, index) => ({
         title: (sound?.title ?? `SoundCloud track ${index + 1}`).trim(),
-        artist: sound?.user?.username?.trim() || undefined,
+        artist: soundArtist(sound),
         durationSec: Math.round(Number(sound?.duration ?? 0) / 10) / 100,
       }))
       .filter((track) => track.durationSec > 0);
